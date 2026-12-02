@@ -1,0 +1,11 @@
+AgnyRon - Proprietary Source-Available Notice
+
+Copyright (c) 2026 AgnyRon. All Rights Reserved.
+
+All source code, forensic algorithms, models, design, branding, and future updates of AgnyRon are exclusive to the Founder.
+
+Anyone may view this code. No one may copy, modify, update, scrape, clone, redistribute, or reuse any part of it, or use it to build a product or service, without written permission from the Founder.
+
+Third-party components (for example MediaPipe, SigLIP2, Wav2Vec2, Whisper, urlbert, FastAPI and other libraries) keep their own licences and are credited in README.md.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
