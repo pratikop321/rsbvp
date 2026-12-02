@@ -1,6 +1,6 @@
 'use strict';
 /* AgnyRon web app. All dynamic text goes through textContent (never innerHTML) so it cannot run as code. */
-const API = 'https://che-nai27op-rsbvp.hf.space';
+const API = '';
 const LANGS = ['hinglish', 'hindi', 'english'], MODS = ['auto', 'image', 'video', 'audio', 'url'];
 const $ = (s, r) => (r || document).querySelector(s);
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -18,8 +18,8 @@ function loadChats() {
 }
 const S = {
   stage: 'splash', ui: LANGS.includes(LS.get('agny.ui')) ? LS.get('agny.ui') : 'hinglish', msgLang: null,
-  theme: LS.get('agny.theme') === 'light' ? 'light' : 'dark', module: 'auto', side: true, chats: loadChats(), cur: null,
-  busy: false, scan: null, health: 'checking', menu: null, ov: null, toast: '', draft: '', rec: null, fresh: null, scrollBottom: false
+  theme: LS.get('agny.theme') === 'light' ? 'light' : 'dark', module: 'auto', side: false, chats: loadChats(), cur: null,
+  busy: false, scan: null, pending: null, health: 'checking', menu: null, ov: null, toast: '', draft: '', rec: null, fresh: null, scrollBottom: false
 };
 function save() {
   S.chats = S.chats.slice(0, 100);
@@ -56,11 +56,16 @@ const EN = {
   confirmClear: 'Clear all history and the current chat?', confirmDel: 'Delete this chat?', renameT: 'Rename chat',
   installT: 'Install AgnyRon', installed: 'AgnyRon is already installed.', howIos: 'On iPhone or iPad: tap the Share button, then "Add to Home Screen".',
   howOther: 'Open your browser menu and choose "Install app" or "Add to Home screen".',
-  fbT: 'Feedback', fbRate: 'How was your experience?', fbCom: 'Comment (optional)', fbSend: 'Send', fbThanks: 'Thank you for your feedback!', fbErr: 'Feedback could not be saved right now.',
+  howFrame: 'Open AgnyRon in a full browser tab first, then tap "Install app" from the menu or browser address bar.',
+  openNewTab: 'Open in New Tab',
+  fbT: 'Feedback', fbRate: 'How was your experience?', fbCom: 'Comment (optional)', fbSend: 'Send', fbSending: 'Sending...', fbThanks: 'Thank you for your feedback!', fbErr: 'Feedback could not be saved right now.',
   termsT: 'Terms & Conditions', agree: 'I Agree', guest: 'Continue as guest', loginSub: 'Sign in options are coming soon.',
   photo: 'Take photo', rec: 'Record video', stop: 'Stop', online: 'Server online', waking: 'Server waking up', offline: 'Server offline',
+  camSwitch: 'Switch camera', camPick: 'Choose / Capture File', camFrameBlocked: 'Camera or mic is blocked inside this preview frame. Open AgnyRon in a new browser tab for live camera & mic, or choose a file below.',
+  listening: 'Listening... speak now', mic: 'Record audio', recAudio: 'Record Audio', recStart: 'Start Recording', recStopScan: 'Stop & Attach', micReady: 'Tap Start Recording (at least 3s), then press Send to scan.',
+  attached: 'Attached — press Send to check.',
   fine: 'Clips of 10 to 30 seconds with one clear face work best. Results are probabilities, not proof.', back: 'Close sidebar', menu: 'Open sidebar',
-  newTitle: 'New chat', fileLbl: 'file', sendB: 'Send', micB: 'Voice typing', attachB: 'Attach'
+  newTitle: 'New chat', fileLbl: 'file', sendB: 'Send', micB: 'Voice typing / Record audio', attachB: 'Attach'
 };
 const HG = {
   noHist: 'Abhi koi chat nahi.',
@@ -82,11 +87,16 @@ const HG = {
   confirmClear: 'Poori history aur current chat saaf kar dein?', confirmDel: 'Ye chat delete karein?', renameT: 'Chat ka naam badlein',
   installT: 'AgnyRon install karein', installed: 'AgnyRon pehle se install hai.', howIos: 'iPhone ya iPad par: Share button dabayein, phir "Add to Home Screen".',
   howOther: 'Browser menu kholein aur "Install app" ya "Add to Home screen" chuniye.',
-  fbRate: 'Aapka experience kaisa raha?', fbCom: 'Comment (zaroori nahi)', fbSend: 'Bhejein', fbThanks: 'Feedback ke liye shukriya!', fbErr: 'Abhi feedback save nahi ho paaya.',
+  howFrame: 'Install karne ke liye pehle AgnyRon ko full browser tab me kholein, phir browser menu se "Install app" chuniye.',
+  openNewTab: 'Naye Tab me Kholein',
+  fbRate: 'Aapka experience kaisa raha?', fbCom: 'Comment (zaroori nahi)', fbSend: 'Bhejein', fbSending: 'Bhej rahe hain...', fbThanks: 'Feedback ke liye shukriya!', fbErr: 'Abhi feedback save nahi ho paaya.',
   loginSub: 'Sign in ke options jaldi aayenge.',
   photo: 'Photo kheenchein', rec: 'Video record karein', stop: 'Rokein', online: 'Server online', waking: 'Server jaag raha hai', offline: 'Server offline',
+  camSwitch: 'Camera badlein', camPick: 'File / Camera chunein', camFrameBlocked: 'Is preview frame me camera ya mic block hai. Live camera/mic ke liye AgnyRon ko naye tab me kholein, ya neeche se file chunein.',
+  listening: 'Sun rahe hain... boliye', mic: 'Audio record karein', recAudio: 'Audio Record Karein', recStart: 'Recording Shuru Karein', recStopScan: 'Rokein aur Jodein', micReady: 'Kam se kam 3 second record karein, phir Send dabakar check karein.',
+  attached: 'File jud gayi — check karne ke liye Send dabayein.',
   fine: '10 se 30 second ki clip jisme ek saaf chehra ho, sabse achhi chalti hai. Natija sambhavna hai, saboot nahi.', back: 'Sidebar band karo', menu: 'Sidebar kholo',
-  newTitle: 'Nayi chat', sendB: 'Bhejein', micB: 'Bolkar likhein', attachB: 'Jodein'
+  newTitle: 'Nayi chat', sendB: 'Bhejein', micB: 'Bolkar likhein / Audio record', attachB: 'Jodein'
 };
 const HI = {
   newChat: 'नई चैट', language: 'भाषा', darkMode: 'डार्क मोड', clearAll: 'सब साफ़ करें', history: 'हिस्ट्री:', noHist: 'अभी कोई चैट नहीं।',
@@ -116,11 +126,16 @@ const HI = {
   confirmClear: 'पूरी हिस्ट्री और मौजूदा चैट साफ़ करें?', confirmDel: 'यह चैट हटाएँ?', renameT: 'चैट का नाम बदलें',
   installT: 'AgnyRon इंस्टॉल करें', installed: 'AgnyRon पहले से इंस्टॉल है।', howIos: 'iPhone या iPad पर: Share बटन दबाएँ, फिर "Add to Home Screen"।',
   howOther: 'ब्राउज़र मेन्यू खोलें और "Install app" या "Add to Home screen" चुनें।',
-  fbT: 'फीडबैक', fbRate: 'आपका अनुभव कैसा रहा?', fbCom: 'टिप्पणी (वैकल्पिक)', fbSend: 'भेजें', fbThanks: 'फीडबैक के लिए धन्यवाद!', fbErr: 'अभी फीडबैक सहेजा नहीं जा सका।',
+  howFrame: 'इंस्टॉल करने के लिए पहले AgnyRon को पूरे ब्राउज़र टैब में खोलें, फिर ब्राउज़र मेन्यू से "Install app" चुनें।',
+  openNewTab: 'नए टैब में खोलें',
+  fbT: 'फीडबैक', fbRate: 'आपका अनुभव कैसा रहा?', fbCom: 'टिप्पणी (वैकल्पिक)', fbSend: 'भेजें', fbSending: 'भेजा जा रहा है...', fbThanks: 'फीडबैक के लिए धन्यवाद!', fbErr: 'अभी फीडबैक सहेजा नहीं जा सका।',
   termsT: 'Terms & Conditions', agree: 'I Agree', guest: 'गेस्ट के रूप में आगे बढ़ें', loginSub: 'साइन-इन के विकल्प जल्द आएँगे।',
   photo: 'फ़ोटो लें', rec: 'वीडियो रिकॉर्ड करें', stop: 'रोकें', online: 'सर्वर ऑनलाइन', waking: 'सर्वर जाग रहा है', offline: 'सर्वर ऑफ़लाइन',
+  camSwitch: 'कैमरा बदलें', camPick: 'फ़ाइल / कैमरा चुनें', camFrameBlocked: 'इस प्रीव्यू फ़्रेम में कैमरा या माइक ब्लॉक है। लाइव कैमरा/माइक के लिए AgnyRon को नए टैब में खोलें, या नीचे से फ़ाइल चुनें।',
+  listening: 'सुन रहे हैं... बोलिए', mic: 'ऑडियो रिकॉर्ड करें', recAudio: 'ऑडियो रिकॉर्ड करें', recStart: 'रिकॉर्डिंग शुरू करें', recStopScan: 'रोकें और जोड़ें', micReady: 'कम से कम 3 सेकंड रिकॉर्ड करें, फिर जाँच के लिए भेजें दबाएँ।',
+  attached: 'फ़ाइल जुड़ गई — जाँच शुरू करने के लिए भेजें दबाएँ।',
   fine: '10 से 30 सेकंड की क्लिप जिसमें एक साफ़ चेहरा हो, सबसे अच्छी चलती है। नतीजा संभावना है, सबूत नहीं।', back: 'साइडबार बंद करें', menu: 'साइडबार खोलें',
-  newTitle: 'नई चैट', sendB: 'भेजें', micB: 'बोलकर लिखें', attachB: 'जोड़ें'
+  newTitle: 'नई चैट', sendB: 'भेजें', micB: 'बोलकर लिखें / ऑडियो रिकॉर्ड', attachB: 'जोड़ें'
 };
 const DICT = { english: EN, hinglish: Object.assign({}, EN, HG), hindi: Object.assign({}, EN, HG, HI) };
 const t = (k, v) => { let s = (DICT[S.ui] || EN)[k]; if (s == null) s = EN[k] || k; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
@@ -191,7 +206,8 @@ const ICONS = {
   drive: P('<path d="M8 4h8l5 9-4 7H7l-4-7zM8 4l5 9M16 4l-5 9M3 13h18"/>'),
   down: P('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),
   shield: P('<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/>'),
-  more: P('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/>')
+  more: P('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/>'),
+  panel: P('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>')
 };
 const icon = n => { const s = h('span', { class: 'ic' }); s.innerHTML = ICONS[n] || ''; return s; };
 function toast(m) { S.toast = m; render(); clearTimeout(toast.t); toast.t = setTimeout(() => { S.toast = ''; render(); }, 3600); }
@@ -262,6 +278,17 @@ function errText(r) {
 }
 const replyLang = () => S.msgLang || S.ui;
 
+function stageFile(file) {
+  if (S.busy || !file) return;
+  const k = kindOf(file);
+  if (!k) return toast(t('badType'));
+  if (S.module === 'url') return toast(t('needUrl'));
+  if (S.module !== 'auto' && S.module !== k) return toast(t('mismatch', { k: t(k) }));
+  if (file.size > { image: 15, video: 50, audio: 20 }[k] * 1048576) return toast(t('tooBig'));
+  S.pending = { file, kind: k };
+  toast(t('attached'));
+  render();
+}
 async function sendFile(file) {
   if (S.busy || !file) return;
   const k = kindOf(file);
@@ -301,6 +328,12 @@ function scanText() { const el = $('#scantxt'); if (!el || !S.scan) return; el.t
 
 function sendText() {
   if (S.busy) return;
+  if (S.pending) {
+    const f = S.pending.file;
+    S.pending = null;
+    sendFile(f);
+    return;
+  }
   const inp = $('.txt'), text = ((inp && inp.value) || '').trim();
   if (!text) return;
   const isUrl = /^https?:\/\/\S+$/i.test(text) || (/^[\w-]+(\.[\w-]+)+\.[a-z]{2,}(\/\S*)?$/i.test(text));
@@ -331,28 +364,32 @@ async function downloadPdf(data, btn) {
 }
 
 /* ---------- actions ---------- */
-function newChat() { S.cur = null; S.module = 'auto'; S.side = true; S.menu = null; render(); }
-function go(m) { S.module = m; S.cur = null; S.side = (m === 'auto'); S.menu = null; render(); }
-function openChat(id) { const c = S.chats.find(x => x.id === id); if (!c) return; S.cur = id; S.module = c.module; S.side = false; S.menu = null; S.scrollBottom = true; render(); }
+function newChat() { S.cur = null; S.module = 'auto'; S.side = false; S.menu = null; S.pending = null; render(); }
+function go(m) { S.module = m; S.cur = null; S.side = false; S.menu = null; S.pending = null; render(); }
+function openChat(id) { const c = S.chats.find(x => x.id === id); if (!c) return; S.cur = id; S.module = c.module; S.side = false; S.menu = null; S.pending = null; S.scrollBottom = true; render(); }
 function setTheme() { S.theme = S.theme === 'dark' ? 'light' : 'dark'; LS.set('agny.theme', S.theme); render(); }
 function setLang(l) { S.ui = l; S.msgLang = l; LS.set('agny.ui', l); S.menu = null; render(); }
 function pick(accept, tip) {
   const f = h('input', { type: 'file', accept, class: 'hidden' });
-  f.addEventListener('change', () => { if (f.files && f.files[0]) sendFile(f.files[0]); f.remove(); });
+  f.addEventListener('change', () => { if (f.files && f.files[0]) stageFile(f.files[0]); f.remove(); });
   f.hidden = true; document.body.append(f); if (tip) toast(tip); f.click();
 }
 const accepts = () => ({ image: 'image/*', video: 'video/*', audio: 'audio/*', auto: 'image/*,video/*,audio/*', url: '' }[S.module]);
-async function plusChoice(c) {
-  S.menu = null; render();
-  if (c === 'camera') { if (await need('camera')) { S.ov = { type: 'camera' }; render(); } return; }
-  if (c === 'gallery') { if (await need('gallery')) pick(S.module === 'auto' ? 'image/*,video/*' : accepts()); return; }
-  if (await need('files')) pick(accepts(), c === 'drive' ? t('tipDrive') : c === 'icloud' ? t('tipIcloud') : '');
+function plusChoice(c) {
+  S.menu = null;
+  if (c === 'camera') { S.ov = { type: 'camera' }; render(); return; }
+  if (c === 'mic') { S.ov = { type: 'mic' }; render(); return; }
+  if (c === 'gallery') { render(); pick(S.module === 'auto' ? 'image/*,video/*' : accepts()); return; }
+  render();
+  pick(accepts(), c === 'drive' ? t('tipDrive') : c === 'icloud' ? t('tipIcloud') : '');
 }
 function plusItems() {
   const base = { android: ['camera', 'gallery', 'files', 'drive'], ios: ['camera', 'gallery', 'files', 'icloud'], mac: ['camera', 'gallery', 'finder', 'icloud'], windows: ['camera', 'gallery', 'filemgr'], other: ['camera', 'gallery', 'files'] }[DEV];
-  return S.module === 'audio' ? base.filter(x => x !== 'camera' && x !== 'gallery') : base;
+  if (S.module === 'audio') return ['mic', ...base.filter(x => x !== 'camera' && x !== 'gallery')];
+  if (S.module === 'auto') return ['camera', 'mic', ...base.filter(x => x !== 'camera')];
+  return base;
 }
-const ICON_OF = { camera: 'camera', gallery: 'image', files: 'folder', finder: 'folder', filemgr: 'folder', drive: 'drive', icloud: 'cloud' };
+const ICON_OF = { camera: 'camera', mic: 'mic', gallery: 'image', files: 'folder', finder: 'folder', filemgr: 'folder', drive: 'drive', icloud: 'cloud' };
 let deferredInstall = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
 window.addEventListener('appinstalled', () => { deferredInstall = null; });
@@ -362,21 +399,31 @@ async function doInstall() {
   if (deferredInstall) { const d = deferredInstall; deferredInstall = null; d.prompt(); try { await d.userChoice; } catch (e) { /* ignore */ } return; }
   S.ov = { type: 'install' }; render();
 }
+function openAudioRec() {
+  S.ov = { type: 'mic' };
+  render();
+}
 function toggleMic() {
   if (S.rec) { try { S.rec.stop(); } catch (e) { /* ignore */ } return; }
+  if (S.module === 'audio') return openAudioRec();
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return toast(t('micNo'));
-  need('mic').then(ok => {
-    if (!ok) return;
-    const r = new SR(); r.lang = S.ui === 'hindi' ? 'hi-IN' : 'en-IN'; r.interimResults = true; r.continuous = false; S.rec = r;
-    r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; const i = $('.txt'); if (i) { i.value = s; S.draft = s; } };
-    r.onend = () => { S.rec = null; render(); }; r.onerror = () => { S.rec = null; render(); };
-    try { r.start(); } catch (e) { S.rec = null; } render();
-  });
+  if (!SR) return openAudioRec();
+  const r = new SR(); r.lang = S.ui === 'hindi' ? 'hi-IN' : 'en-IN'; r.interimResults = true; r.continuous = false; S.rec = r;
+  r.onstart = () => { toast(t('listening')); };
+  r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; const i = $('.txt'); if (i) { i.value = s; S.draft = s; } };
+  r.onend = () => { S.rec = null; render(); };
+  r.onerror = ev => {
+    S.rec = null;
+    const err = ev && ev.error;
+    if (err === 'no-speech') { render(); return; }
+    openAudioRec();
+  };
+  try { r.start(); } catch (e) { S.rec = null; openAudioRec(); return; }
+  render();
 }
 
 /* ---------- views ---------- */
-function splashView() { return h('div', { class: 'splash' }, h('img', { src: '/img/splash.webp', alt: 'AgnyRon' })); }
+function splashView() { return h('div', { class: 'splash' }, h('img', { src: '/assets/aistudio/file_00000000c3808211a1bb1123510e704a_aa039c52.png', alt: 'AgnyRon' })); }
 const TERMS = [
   ['Device & Media Access Permissions (Camera, Gallery, Files & Mic)', 'AgnyRon will have access to your Camera, Gallery, Files, and Microphone when you capture or upload content for scanning.'],
   ['Third-Party Data Processing', 'Your uploaded media, extracted technical metrics, or URLs are sent to trusted third-party AI and cloud services (Hugging Face Spaces and Groq Cloud API) to analyze and generate results.'],
@@ -384,18 +431,17 @@ const TERMS = [
 ];
 function termsView() {
   return h('div', { class: 'gate' }, h('div', { class: 'card', role: 'dialog', 'aria-modal': 'true' },
-    h('img', { class: 'logo-lg', src: '/img/i192.webp', alt: '' }), h('h1', { text: 'Terms & Conditions' }),
+    h('img', { class: 'logo-lg', src: '/img/i192.png', alt: '' }), h('h1', { text: 'Terms & Conditions' }),
     TERMS.map((c, i) => h('div', { class: 'clause' }, h('b', { text: (i + 1) + '. ' + c[0] }), h('span', { text: c[1] }))),
     h('button', { class: 'btn pri block', text: 'I Agree', onclick: () => { S.stage = 'login'; render(); } })));
 }
 function loginView() {
   return h('div', { class: 'gate' }, h('div', { class: 'card' },
-    h('img', { class: 'logo-lg', src: '/img/i192.webp', alt: '' }), h('h1', { text: 'AgnyRon' }), h('p', { class: 'sub', text: t('tag') }),
+    h('img', { class: 'logo-lg', src: '/img/i192.png', alt: '' }), h('h1', { text: 'AgnyRon' }), h('p', { class: 'sub', text: t('tag') }),
     h('button', { class: 'btn pri block', text: t('guest'), onclick: enterApp }), h('p', { class: 'sub', text: t('loginSub') })));
 }
 function enterApp() {
-  S.stage = 'app'; S.module = 'auto'; S.cur = null; S.side = true; ping();
-  if (!LS.get('agny.perm.seen')) { LS.set('agny.perm.seen', 1); S.ov = { type: 'permAll' }; }
+  S.stage = 'app'; S.module = 'auto'; S.cur = null; S.side = false; ping();
   render();
 }
 function sidebar() {
@@ -409,7 +455,7 @@ function sidebar() {
         h('button', { text: t('del'), onclick: () => { S.menu = null; S.ov = { type: 'del', id: c.id }; render(); } })) : null));
   });
   return h('aside', { class: 'side' },
-    h('div', { class: 'head' }, h('div', { class: 'who' }, h('img', { class: 'logo-sm', src: '/img/i192.webp', alt: '' }), 'AgnyRon')),
+    h('div', { class: 'head' }, h('div', { class: 'who' }, h('img', { class: 'logo-sm', src: '/img/i192.png', alt: '' }), 'AgnyRon')),
     h('button', { class: 'row', onclick: newChat }, icon('chat'), t('newChat')),
     h('div', { class: 'relw' }, h('button', { class: 'row', 'data-menu': '1', onclick: () => { S.menu = S.menu === 'lang' ? null : 'lang'; render(); } }, icon('globe'), t('language')),
       S.menu === 'lang' ? h('div', { class: 'pop-menu' }, LANGS.map(l => h('button', { text: { hinglish: 'Hinglish', hindi: 'हिन्दी (Hindi)', english: 'English' }[l] + (S.ui === l ? '  ✓' : ''), onclick: () => setLang(l) }))) : null),
@@ -421,8 +467,8 @@ function sidebar() {
 }
 function header() {
   return h('header', { class: 'top' },
-    h('button', { class: 'tog', 'aria-label': t('menu'), onclick: () => { S.side = true; render(); } }, h('i'), h('i')),
-    h('div', { class: 'brand' }, h('img', { src: '/img/i192.webp', alt: '' }), 'AgnyRon', h('span', { class: 'dot ' + S.health, title: t(S.health === 'checking' ? 'waking' : S.health) })),
+    h('button', { class: 'tog', 'aria-label': t('menu'), onclick: () => { S.side = true; render(); } }, icon('panel')),
+    h('div', { class: 'brand' }, h('img', { src: '/img/i192.png', alt: '' }), 'AgnyRon', h('span', { class: 'dot ' + S.health, title: t(S.health === 'checking' ? 'waking' : S.health) })),
     h('div', { class: 'relw' }, h('button', { class: 'icbtn', 'data-menu': '1', 'aria-label': 'Menu', onclick: () => { S.menu = S.menu === 'dots' ? null : 'dots'; render(); } }, icon('dots')),
       S.menu === 'dots' ? h('div', { class: 'pop-menu menu-r' },
         h('button', { text: t('install'), onclick: doInstall }), h('button', { text: t('feedback'), onclick: () => { S.menu = null; S.ov = { type: 'fb', rating: 0 }; render(); } })) : null));
@@ -431,14 +477,17 @@ function tabs() { return h('nav', { class: 'tabs' }, MODS.map(m => h('button', {
 function homeView() {
   return h('div', { class: 'wrap home' }, h('h2', { text: t('whatDetect') }),
     h('div', { class: 'kinds' }, ['image', 'video', 'audio', 'url'].map(k => h('button', { class: 'kind', onclick: () => go(k) }, icon({ image: 'image', video: 'play', audio: 'music', url: 'link' }[k]), t(k)))),
-    h('div', { class: 'also' }, h('div', { text: t('also') }), h('div', { class: 'opts' }, h('button', { class: 'btn', onclick: doInstall }, '● ' + t('install')), h('button', { class: 'btn', onclick: () => { S.ov = { type: 'fb', rating: 0 }; render(); } }, '● ' + t('feedback')))),
+    h('div', { class: 'also' }, h('div', { class: 'also-t', text: t('also') }),
+      h('div', { class: 'opts' },
+        h('button', { class: 'opt-link', onclick: doInstall }, h('span', { class: 'bdot', 'aria-hidden': 'true' }), t('install')),
+        h('button', { class: 'opt-link', onclick: () => { S.ov = { type: 'fb', rating: 0 }; render(); } }, h('span', { class: 'bdot', 'aria-hidden': 'true' }), t('feedback')))),
     h('button', { class: 'pill', text: t('tag'), onclick: () => { S.ov = { type: 'fire' }; render(); setTimeout(() => { if (S.ov && S.ov.type === 'fire') { S.ov = null; render(); } }, 3000); } }));
 }
 function dropBox(children) {
   const d = h('div', { class: 'drop' }, children);
   d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('over'); });
   d.addEventListener('dragleave', () => d.classList.remove('over'));
-  d.addEventListener('drop', e => { e.preventDefault(); d.classList.remove('over'); if (e.dataTransfer && e.dataTransfer.files[0]) sendFile(e.dataTransfer.files[0]); });
+  d.addEventListener('drop', e => { e.preventDefault(); d.classList.remove('over'); if (e.dataTransfer && e.dataTransfer.files[0]) stageFile(e.dataTransfer.files[0]); });
   return d;
 }
 function resultView(m) {
@@ -469,20 +518,26 @@ function resultView(m) {
 function msgView(m) {
   if (!m || typeof m !== 'object') return null;
   if (m.role === 'user') return h('div', { class: 'u' }, m.type === 'file' ? [icon({ image: 'image', video: 'play', audio: 'music' }[m.kind] || 'folder'), h('span', null, h('b', { text: String(m.name || '') }), h('br'), h('small', { text: fmtSize(Number(m.size) || 0) }))] : h('span', { text: String(m.text || '') }));
-  return h('div', { class: 'b' }, h('img', { class: 'av', src: '/img/i192.webp', alt: '' }),
+  return h('div', { class: 'b' }, h('img', { class: 'av', src: '/img/i192.png', alt: '' }),
     h('div', { class: 'body' }, m.type === 'result' ? resultView(m) : h('div', { class: 'txt-b', text: String(m.text || '') })));
 }
 function content() {
   const c = curChat();
   if (S.module === 'auto' && !c) return h('div', { class: 'content' }, homeView());
   if (!c || !c.msgs.length) return h('div', { class: 'content' }, h('div', { class: 'wrap' }, dropBox([h('div', { class: 'big', text: t('w_' + S.module) })])));
+  const spokes = Array.from({ length: 12 }, () => h('i'));
   return h('div', { class: 'content' }, h('div', { class: 'wrap msgs' }, c.msgs.map(msgView),
-    S.scan ? dropBox([h('div', { class: 'spin', role: 'status' }), h('div', { class: 'big', id: 'scantxt', text: S.scan.stage === 'upload' ? t('uploading') + ' ' + S.scan.pct + '%' : t('checking') })]) : null));
+    S.scan ? dropBox([h('div', { class: 'spin', role: 'status' }, spokes), h('div', { class: 'big', id: 'scantxt', text: S.scan.stage === 'upload' ? t('uploading') + ' ' + S.scan.pct + '%' : t('checking') })]) : null));
 }
 function bar() {
   const inp = h('input', { class: 'txt', type: 'text', placeholder: t('ph'), 'aria-label': 'Message', enterkeyhint: 'send', autocomplete: 'off', maxlength: '2048',
     oninput: e => { S.draft = e.target.value; }, onkeydown: e => { if (e.key === 'Enter') sendText(); } });
-  return h('div', { class: 'bar' }, h('div', { class: 'in' },
+  const staged = S.pending ? h('div', { class: 'staged' },
+    icon({ image: 'image', video: 'play', audio: 'music' }[S.pending.kind] || 'folder'),
+    h('span', { class: 'sn', text: String(S.pending.file.name || 'file') }),
+    h('span', { class: 'ss', text: fmtSize(Number(S.pending.file.size) || 0) }),
+    h('button', { class: 'sx', 'aria-label': t('cancel'), text: '×', onclick: () => { S.pending = null; render(); } })) : null;
+  return h('div', { class: 'bar' }, staged, h('div', { class: 'in' },
     S.module !== 'url' ? [h('button', { class: 'ib', 'data-menu': '1', 'aria-label': t('attachB'), onclick: () => { S.menu = S.menu === 'plus' ? null : 'plus'; render(); } }, icon('plus')), h('span', { class: 'sep' })] : null,
     inp,
     h('button', { class: 'ib' + (S.rec ? ' rec' : ''), 'aria-label': t('micB'), onclick: toggleMic }, icon('mic')),
@@ -506,50 +561,177 @@ function overlay() {
       h('div', { class: 'stack' }, h('button', { class: 'btn pri', text: t('always'), onclick: () => done('always') }), h('button', { class: 'btn', text: t('once'), onclick: () => done('once') }), h('button', { class: 'btn', text: t('never'), onclick: () => done('never') })));
   }
   if (o.type === 'clear') return wrap(h('h3', { text: t('confirmClear') }), h('div', { class: 'stack' },
-    h('button', { class: 'btn pri', text: t('yes'), onclick: () => { S.chats = []; S.cur = null; S.module = 'auto'; S.side = true; LS.del('agny.chats'); S.ov = null; render(); } }), h('button', { class: 'btn', text: t('cancel'), onclick: close })));
+    h('button', { class: 'btn pri', text: t('yes'), onclick: () => { S.chats = []; S.cur = null; S.module = 'auto'; S.side = false; S.pending = null; LS.del('agny.chats'); S.ov = null; render(); } }), h('button', { class: 'btn', text: t('cancel'), onclick: close })));
   if (o.type === 'del') return wrap(h('h3', { text: t('confirmDel') }), h('div', { class: 'stack' },
-    h('button', { class: 'btn pri', text: t('del'), onclick: () => { S.chats = S.chats.filter(c => c.id !== o.id); if (S.cur === o.id) { S.cur = null; S.module = 'auto'; S.side = true; } save(); S.ov = null; render(); } }), h('button', { class: 'btn', text: t('cancel'), onclick: close })));
+    h('button', { class: 'btn pri', text: t('del'), onclick: () => { S.chats = S.chats.filter(c => c.id !== o.id); if (S.cur === o.id) { S.cur = null; S.module = 'auto'; S.side = false; S.pending = null; } save(); S.ov = null; render(); } }), h('button', { class: 'btn', text: t('cancel'), onclick: close })));
   if (o.type === 'rename') {
     const c = S.chats.find(x => x.id === o.id); const i = h('input', { class: 't', type: 'text', maxlength: '40', value: c ? c.title : '' });
     return wrap(h('h3', { text: t('renameT') }), i, h('div', { class: 'stack' }, h('button', { class: 'btn pri', text: t('save'), onclick: () => { const v = i.value.trim().slice(0, 40); if (c && v) { c.title = v; save(); } S.ov = null; render(); } }), h('button', { class: 'btn', text: t('cancel'), onclick: close })));
   }
-  if (o.type === 'install') return wrap(h('h3', { text: t('installT') }), h('p', { text: DEV === 'ios' ? t('howIos') : t('howOther') }), h('button', { class: 'btn pri block', text: t('close'), onclick: close }));
+  if (o.type === 'install') {
+    const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+    return wrap(h('h3', { text: t('installT') }),
+      h('p', { text: inFrame ? t('howFrame') : (DEV === 'ios' ? t('howIos') : t('howOther')) }),
+      inFrame ? h('a', { class: 'btn pri block', href: '/', target: '_blank', rel: 'noopener noreferrer', text: t('openNewTab') }) : null,
+      h('button', { class: 'btn ' + (inFrame ? '' : 'pri ') + 'block', text: t('close'), onclick: close }));
+  }
   if (o.type === 'fb') {
-    const ta = h('textarea', { maxlength: '500', placeholder: t('fbCom'), 'aria-label': t('fbCom') });
-    return wrap(h('h3', { text: t('fbT') }), h('div', { text: t('fbRate') }), h('div', { class: 'stars' }, [1, 2, 3, 4, 5].map(n => h('button', { class: n <= o.rating ? 'on' : '', 'aria-label': n + ' / 5', text: '★', onclick: () => { o.rating = n; const c = ta.value; render(); const x = $('.ov textarea'); if (x) x.value = c; } }))), ta,
-      h('div', { class: 'stack' }, h('button', { class: 'btn pri', text: t('fbSend'), onclick: async () => {
-        if (!o.rating) return toast(t('fbRate'));
-        const r = await jpost('/api/feedback', { rating: o.rating, comment: ta.value.slice(0, 500), lang: S.ui });
-        S.ov = null; render(); toast(r.json && r.json.ok ? t('fbThanks') : t('fbErr'));
-      } }), h('button', { class: 'btn', text: t('cancel'), onclick: close })));
+    const ta = h('textarea', { maxlength: '500', placeholder: t('fbCom'), 'aria-label': t('fbCom'), oninput: e => { o.comment = e.target.value; } });
+    ta.value = o.comment || '';
+    const sendBtn = h('button', { class: 'btn pri', text: o.sending ? t('fbSending') : t('fbSend'), disabled: !!o.sending, onclick: async () => {
+      if (!o.rating) { toast(t('fbRate')); return; }
+      o.sending = true; render();
+      const entry = { rating: o.rating, comment: (o.comment || '').slice(0, 500), lang: S.ui, t: Date.now() };
+      const r = await jpost('/api/feedback', entry);
+      if (r.json && r.json.ok) {
+        const saved = LS.get('agny.fb', []);
+        if (Array.isArray(saved)) { saved.unshift(entry); LS.set('agny.fb', saved.slice(0, 20)); }
+      }
+      S.ov = null; render(); toast(r.json && r.json.ok ? t('fbThanks') : t('fbErr'));
+    } });
+    return wrap(h('h3', { text: t('fbT') }), h('div', { text: t('fbRate') }), h('div', { class: 'stars' }, [1, 2, 3, 4, 5].map(n => h('button', { class: n <= o.rating ? 'on' : '', 'aria-label': n + ' / 5', text: '★', onclick: () => { o.rating = n; render(); } }))), ta,
+      h('div', { class: 'stack' }, sendBtn, h('button', { class: 'btn', text: t('cancel'), onclick: close })));
   }
   if (o.type === 'camera') { if (!o.el) o.el = cameraView(close); return o.el; }
+  if (o.type === 'mic') { if (!o.el) o.el = audioRecView(close); return o.el; }
   return null;
+}
+function isInFrame() {
+  try { return window.self !== window.top; } catch (e) { return true; }
 }
 function cameraView(close) {
   const v = h('video', { autoplay: true, playsinline: true, muted: true }); v.muted = true;
-  const st = { stream: null, rec: null, chunks: [], tm: null };
-  const stop = () => { clearTimeout(st.tm); if (st.stream) st.stream.getTracks().forEach(x => x.stop()); };
+  const msg = h('p', { class: 'sub hidden', text: '' });
+  const st = { stream: null, rec: null, chunks: [], tm: null, facing: 'environment' };
+  const stop = () => { clearTimeout(st.tm); if (st.stream) { st.stream.getTracks().forEach(x => x.stop()); st.stream = null; } };
   const done = () => { stop(); close(); };
   const wantVideo = S.module === 'video' || S.module === 'auto', wantPhoto = S.module !== 'video';
-  const bRec = h('button', { class: 'btn', text: t('rec') }), bPhoto = h('button', { class: 'btn pri', text: t('photo') });
-  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: wantVideo }).then(s => { st.stream = s; v.srcObject = s; })
-    .catch(() => { stop(); S.ov = null; render(); toast(t('camDenied')); });
+  const bRec = h('button', { class: 'btn', text: t('rec'), disabled: true });
+  const bPhoto = h('button', { class: 'btn pri', text: t('photo'), disabled: true });
+  const bSwitch = h('button', { class: 'btn', text: t('camSwitch'), disabled: true });
+  const bPick = h('button', { class: 'btn pri hidden', text: t('camPick') });
+  const bTab = h('a', { class: 'btn hidden', href: '/', target: '_blank', rel: 'noopener noreferrer', text: t('openNewTab') });
+
+  const enableControls = () => {
+    if (!st.stream || st.rec) return;
+    bPhoto.disabled = false; bRec.disabled = false; bSwitch.disabled = false;
+  };
+  const showBlocked = () => {
+    v.classList.add('hidden');
+    msg.textContent = isInFrame() ? t('camFrameBlocked') : t('camDenied');
+    msg.classList.remove('hidden');
+    bPick.classList.remove('hidden');
+    if (isInFrame()) bTab.classList.remove('hidden');
+  };
+
+  bPick.addEventListener('click', () => {
+    const f = h('input', { type: 'file', accept: S.module === 'video' ? 'video/*' : (S.module === 'image' ? 'image/*' : 'image/*,video/*'), capture: 'environment', class: 'hidden' });
+    f.addEventListener('change', () => { const file = f.files && f.files[0]; f.remove(); done(); if (file) stageFile(file); });
+    document.body.append(f); f.click();
+  });
+
+  v.addEventListener('loadedmetadata', enableControls);
+  v.addEventListener('canplay', enableControls);
+  v.addEventListener('playing', enableControls);
+
+  async function startStream() {
+    stop();
+    bPhoto.disabled = true; bRec.disabled = true; bSwitch.disabled = true;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showBlocked(); return;
+    }
+    let s = null;
+    try {
+      s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: st.facing } }, audio: wantVideo });
+    } catch (e) {
+      try { s = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); }
+      catch (e2) { s = null; }
+    }
+    if (!s) { showBlocked(); return; }
+    st.stream = s; v.srcObject = s; v.play().catch(() => {});
+    setTimeout(enableControls, 250);
+  }
+  startStream();
+
+  bSwitch.addEventListener('click', () => {
+    if (st.rec) return;
+    st.facing = st.facing === 'environment' ? 'user' : 'environment';
+    startStream();
+  });
   bPhoto.addEventListener('click', () => {
-    const c = document.createElement('canvas'); c.width = v.videoWidth || 1280; c.height = v.videoHeight || 720; c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-    c.toBlob(b => { done(); if (b) sendFile(new File([b], 'camera_' + Date.now() + '.jpg', { type: 'image/jpeg' })); }, 'image/jpeg', 0.92);
+    const w = v.videoWidth || 1280, hgt = v.videoHeight || 720;
+    const c = document.createElement('canvas'); c.width = w; c.height = hgt; c.getContext('2d').drawImage(v, 0, 0, w, hgt);
+    c.toBlob(b => { done(); if (b) stageFile(new File([b], 'camera_' + Date.now() + '.jpg', { type: 'image/jpeg' })); }, 'image/jpeg', 0.92);
   });
   bRec.addEventListener('click', () => {
     if (st.rec) { st.rec.stop(); return; }
-    if (!st.stream || typeof MediaRecorder === 'undefined') return;
+    if (!st.stream || typeof MediaRecorder === 'undefined') return toast(t('camDenied'));
     const mt = ['video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+    st.chunks = [];
     st.rec = new MediaRecorder(st.stream, mt ? { mimeType: mt } : undefined);
     st.rec.ondataavailable = e => { if (e.data && e.data.size) st.chunks.push(e.data); };
-    st.rec.onstop = () => { const type = (st.rec.mimeType || 'video/webm').split(';')[0]; const b = new Blob(st.chunks, { type }); done(); sendFile(new File([b], 'camera_' + Date.now() + (type.includes('mp4') ? '.mp4' : '.webm'), { type })); };
-    st.rec.start(); bRec.textContent = t('stop'); bPhoto.disabled = true; st.tm = setTimeout(() => { if (st.rec && st.rec.state === 'recording') st.rec.stop(); }, 30000);
+    st.rec.onstop = () => { const type = (st.rec.mimeType || 'video/webm').split(';')[0]; const b = new Blob(st.chunks, { type }); done(); stageFile(new File([b], 'camera_' + Date.now() + (type.includes('mp4') ? '.mp4' : '.webm'), { type })); };
+    st.rec.start(); bRec.textContent = t('stop'); bPhoto.disabled = true; bSwitch.disabled = true;
+    st.tm = setTimeout(() => { if (st.rec && st.rec.state === 'recording') st.rec.stop(); }, 30000);
   });
-  return h('div', { class: 'ov', role: 'dialog', 'aria-modal': 'true' }, h('div', { class: 'card cam' }, v,
-    h('div', { class: 'rowb' }, wantPhoto ? bPhoto : null, wantVideo ? bRec : null, h('button', { class: 'btn', text: t('cancel'), onclick: done }))));
+  return h('div', { class: 'ov', role: 'dialog', 'aria-modal': 'true' }, h('div', { class: 'card cam' }, v, msg,
+    h('div', { class: 'rowb' }, wantPhoto ? bPhoto : null, wantVideo ? bRec : null, bSwitch, bTab, bPick, h('button', { class: 'btn', text: t('cancel'), onclick: done }))));
+}
+function audioRecView(close) {
+  const status = h('p', { class: 'sub', text: t('micReady') });
+  const timer = h('h1', { text: '00:00' });
+  const bRec = h('button', { class: 'btn pri', text: t('recStart'), disabled: true });
+  const bPick = h('button', { class: 'btn hidden', text: t('files') });
+  const bTab = h('a', { class: 'btn pri hidden', href: '/', target: '_blank', rel: 'noopener noreferrer', text: t('openNewTab') });
+  const st = { stream: null, rec: null, chunks: [], sec: 0, iv: null, tm: null };
+  const stopTracks = () => { clearInterval(st.iv); clearTimeout(st.tm); if (st.stream) { st.stream.getTracks().forEach(x => x.stop()); st.stream = null; } };
+  const done = () => { stopTracks(); close(); };
+  const showMicBlocked = () => {
+    status.textContent = isInFrame() ? t('camFrameBlocked') : t('camDenied');
+    bRec.classList.add('hidden');
+    bPick.classList.remove('hidden');
+    if (isInFrame()) bTab.classList.remove('hidden');
+  };
+
+  bPick.addEventListener('click', () => {
+    const f = h('input', { type: 'file', accept: 'audio/*', capture: 'microphone', class: 'hidden' });
+    f.addEventListener('change', () => { const file = f.files && f.files[0]; f.remove(); done(); if (file) stageFile(file); });
+    document.body.append(f); f.click();
+  });
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+    showMicBlocked();
+  } else {
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(s => {
+      st.stream = s; bRec.disabled = false;
+    }).catch(showMicBlocked);
+  }
+
+  bRec.addEventListener('click', () => {
+    if (st.rec) { st.rec.stop(); return; }
+    if (!st.stream) return;
+    const mt = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+    const opts = mt ? { mimeType: mt, audioBitsPerSecond: 128000 } : { audioBitsPerSecond: 128000 };
+    st.chunks = []; st.sec = 0;
+    try { st.rec = new MediaRecorder(st.stream, opts); } catch (e) { st.rec = new MediaRecorder(st.stream, mt ? { mimeType: mt } : undefined); }
+    st.rec.ondataavailable = e => { if (e.data && e.data.size) st.chunks.push(e.data); };
+    st.rec.onstop = () => {
+      const rawType = (st.rec.mimeType || 'audio/webm').split(';')[0];
+      const type = rawType.startsWith('video/') ? 'audio/webm' : rawType;
+      const ext = type.includes('mp4') ? '.m4a' : (type.includes('ogg') ? '.ogg' : '.webm');
+      const b = new Blob(st.chunks, { type });
+      done();
+      stageFile(new File([b], 'voice_' + Date.now() + ext, { type }));
+    };
+    st.rec.start();
+    bRec.textContent = t('recStopScan');
+    st.iv = setInterval(() => { st.sec++; timer.textContent = '00:' + String(st.sec).padStart(2, '0'); }, 1000);
+    st.tm = setTimeout(() => { if (st.rec && st.rec.state === 'recording') st.rec.stop(); }, 30000);
+  });
+
+  return h('div', { class: 'ov', role: 'dialog', 'aria-modal': 'true' },
+    h('div', { class: 'card' }, h('h3', { text: t('recAudio') }), timer, status,
+      h('div', { class: 'stack' }, bRec, bTab, bPick, h('button', { class: 'btn', text: t('cancel'), onclick: done }))));
 }
 function view() {
   if (S.stage === 'splash') return splashView();

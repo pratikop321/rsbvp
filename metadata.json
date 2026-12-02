@@ -1,0 +1,8 @@
+{
+  "name": "AgnyRon",
+  "description": "AgnyRon checks images, videos, audio and links for fakes and scams.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
